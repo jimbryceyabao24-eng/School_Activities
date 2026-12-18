@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import field %}
+
+{# One form for BOTH "Add employee" and "Edit employee".
+   `employee` is empty when adding, and filled in when editing. #}
+
+{% block content %}
+{% set e = employee %}
+
+<form method="post" class="form-page">
+
+  {# ---------- 1. Personal & job ---------- #}
+  <section class="panel form-section">
+    <h3>1. Employee information</h3>
+    <div class="form-grid">
+      {{ field('Employee number', 'employee_no', e.employee_no if e, required=true, placeholder='EMP-001') }}
+      {{ field('Full name', 'full_name', e.full_name if e, required=true, placeholder='Last name, First name') }}
+      {{ field('Department', 'department', e.department if e, placeholder='e.g. Finance') }}
+      {{ field('Position', 'position', e.position if e, placeholder='Job title') }}
+      <div class="field">
+        <label>Employment type</label>
+        <select name="employment_type">
+          {% for t in types %}<option {{ 'selected' if e and e.employment_type == t }}>{{ t }}</option>{% endfor %}
+        </select>
+      </div>
+      {{ field('Date hired', 'date_hired', e.date_hired if e, type='date') }}
+      {{ field('Email', 'email', e.email if e, type='email') }}
+      {{ field('Phone', 'phone', e.phone if e) }}
+    </div>
+  </section>
+
+  {# ---------- 2. Pay ---------- #}
+  <section class="panel form-section">
+    <h3>2. Compensation</h3>
+    <div class="form-grid">
+      {{ field('Monthly salary (₱)', 'monthly_salary', e.monthly_salary if e, type='number', required=true, extra='min="0" step="0.01"') }}
+      {{ field('Monthly allowance (₱)', 'monthly_allowance', e.monthly_allowance if e else 0, type='number', extra='min="0" step="0.01"') }}
+      <div class="field">
+        <label>Pay frequency</label>
+        <select name="pay_frequency">
+          <option value="Monthly" {{ 'selected' if not e or e.pay_frequency == 'Monthly' }}>Monthly (once a month)</option>
+          <option value="Semi-monthly" {{ 'selected' if e and e.pay_frequency == 'Semi-monthly' }}>Semi-monthly (15th &amp; end of month)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select name="status">
+          <option {{ 'selected' if not e or e.status == 'Active' }}>Active</option>
+          <option {{ 'selected' if e and e.status == 'Inactive' }}>Inactive</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- 3. Government numbers ---------- #}
+  <section class="panel form-section">
+    <h3>3. Government numbers</h3>
+    <div class="form-grid">
+      {{ field('TIN (BIR)', 'tin', e.tin if e, placeholder='000-000-000-000') }}
+      {{ field('SSS number', 'sss_no', e.sss_no if e, placeholder='00-0000000-0') }}
+      {{ field('PhilHealth number', 'philhealth_no', e.philhealth_no if e, placeholder='00-000000000-0') }}
+      {{ field('Pag-IBIG number', 'pagibig_no', e.pagibig_no if e, placeholder='0000-0000-0000') }}
+    </div>
+  </section>
+
+  <div class="form-buttons">
+    <a class="btn outline" href="{{ url_for('employees') }}">Cancel</a>
+    <button class="btn primary">Save employee</button>
+  </div>
+
+</form>
+{% endblock %}

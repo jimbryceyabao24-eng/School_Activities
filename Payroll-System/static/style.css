@@ -1,0 +1,346 @@
+/* ============================================================
+   PayFlow Payroll System - stylesheet
+
+   1. Colors & base           5. Tables
+   2. Sidebar & page layout   6. Forms
+   3. Login                   7. Payroll form & live card
+   4. Cards, buttons, alerts  8. Payslip & printing
+   ============================================================ */
+
+
+/* ---------- 1. Colors & base ---------- */
+:root {
+  --navy: #0f1f3d;
+  --navy-light: #1b2f55;
+  --blue: #2f63e0;
+  --blue-soft: #eaf0fd;
+  --bg: #f4f6fb;
+  --text: #1b2640;
+  --muted: #74819a;
+  --border: #e5e9f2;
+  --white: #fff;
+  --green: #16a05a;
+  --orange: #f08c1f;
+  --teal: #2fa6aa;
+  --red: #d9423e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; }
+small { color: var(--muted); }
+code { background: var(--blue-soft); padding: 1px 6px; border-radius: 4px; }
+
+
+/* ---------- 2. Sidebar & page layout ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0;
+  width: 250px;
+  display: flex; flex-direction: column;
+  background: var(--navy); color: #c9d3e8;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 22px 20px;
+  color: var(--white); font-size: 18px; font-weight: 700;
+}
+.brand small { display: block; font-size: 11px; font-weight: 400; color: #8fa0c4; }
+.brand-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--blue); color: var(--white); font-size: 20px;
+}
+
+.sidebar nav { flex: 1; padding: 0 12px 12px; }
+.nav-title {
+  margin: 16px 10px 6px;
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #7385ab;
+}
+.sidebar nav a {
+  display: block; padding: 9px 12px; margin-bottom: 2px;
+  border-radius: 8px; color: #c9d3e8;
+}
+.sidebar nav a:hover { background: var(--navy-light); color: var(--white); }
+.sidebar nav a.active { background: var(--blue); color: var(--white); font-weight: 600; }
+
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border-top: 1px solid var(--navy-light);
+  color: var(--white);
+}
+.sidebar-user small { display: block; color: #8fa0c4; }
+.signout { margin-left: auto; font-size: 12px; color: #8fa0c4; }
+.signout:hover { color: var(--white); }
+
+.avatar {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--blue-soft); color: var(--blue); font-weight: 700;
+}
+.sidebar .avatar { background: var(--blue); color: var(--white); }
+
+.main { margin-left: 250px; min-height: 100vh; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px; background: var(--white); border-bottom: 1px solid var(--border);
+}
+.topbar h1 { font-size: 22px; }
+.company { color: var(--muted); font-weight: 600; }
+.content { padding: 24px 28px 40px; max-width: 1400px; }
+
+.page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+}
+.button-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+
+/* ---------- 3. Login ---------- */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; background: var(--navy); }
+.login-wrap .content { width: 100%; max-width: 420px; padding: 20px; }
+.login-card {
+  background: var(--white); border-radius: 16px; padding: 34px 30px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25); text-align: center;
+}
+.login-card p { color: var(--muted); margin: 4px 0 22px; }
+.login-card .field { text-align: left; margin-bottom: 16px; }
+.login-card .btn.full { margin-top: 26px; }          /* space between password box and Sign in */
+.login-logo {
+  width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--blue); color: var(--white); font-size: 28px;
+}
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 64px; }
+.password-wrap button {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; color: var(--blue); font: inherit; font-weight: 600; cursor: pointer;
+}
+
+
+/* ---------- 4. Cards, buttons, alerts ---------- */
+.panel {
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; margin-bottom: 18px;
+}
+.panel.narrow { max-width: 620px; }
+.panel-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px;
+}
+.panel-head h3 { font-size: 16px; }
+.panel-head p { margin: 2px 0 0; color: var(--muted); }
+
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+.stats.four { grid-template-columns: repeat(4, 1fr); }
+.stat {
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+}
+.stat span { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.stat strong { display: block; margin: 6px 0 2px; font-size: 22px; }
+.stat.accent { background: var(--blue); border-color: var(--blue); }
+.stat.accent span, .stat.accent small, .stat.accent strong { color: var(--white); }
+
+.btn {
+  display: inline-block; padding: 9px 16px; border-radius: 9px;
+  border: 1px solid transparent; font: inherit; font-weight: 600; cursor: pointer;
+  text-align: center; background: var(--white);
+}
+.btn.primary { background: var(--blue); color: var(--white); }
+.btn.primary:hover { background: #2552c4; }
+.btn.outline { border-color: var(--border); color: var(--text); }
+.btn.outline:hover { border-color: var(--blue); color: var(--blue); }
+.btn.danger { border-color: #f1c9c8; color: var(--red); }
+.btn.danger:hover { background: var(--red); color: var(--white); }
+.btn.tiny { padding: 5px 10px; font-size: 12px; }
+.btn.full { width: 100%; padding: 11px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.text-link { color: var(--blue); font-weight: 600; }
+
+.alerts { margin-bottom: 16px; }
+.alert {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 16px; margin-bottom: 8px; border-radius: 10px; border: 1px solid;
+}
+.alert.success { background: #e8f7ef; border-color: #b7e4cb; color: #0f6b3d; }
+.alert.error { background: #fdecec; border-color: #f4c3c2; color: #a02724; }
+.dismiss { border: 0; background: none; font-size: 20px; cursor: pointer; color: inherit; }
+
+.badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge.active { background: #e8f7ef; color: #0f6b3d; }
+.badge.inactive { background: #eef0f4; color: var(--muted); }
+
+.callout {
+  padding: 12px 16px; margin: 14px 0; border-radius: 10px;
+  background: var(--blue-soft); border: 1px solid #cfdcf8;
+}
+.note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.note.pad { padding: 0 4px; margin-top: 14px; }
+.empty { text-align: center; padding: 34px 10px; }
+.empty p { color: var(--muted); }
+
+/* donut chart */
+.donut-layout { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.donut { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; }
+.donut.empty { background: #e9edf5; }
+.donut-hole {
+  width: 112px; height: 112px; border-radius: 50%; background: var(--white);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-hole b { font-size: 14px; }
+.legend { flex: 1; min-width: 220px; }
+.legend > div { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.legend span { flex: 1; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* deduction bars */
+.meter { margin-bottom: 14px; }
+.meter-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.meter-top span { color: var(--muted); }
+.meter-bar { height: 9px; background: #eef1f7; border-radius: 6px; overflow: hidden; }
+.meter-bar i { display: block; height: 100%; background: var(--orange); border-radius: 6px; }
+
+
+/* ---------- 5. Tables ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 10px 12px; white-space: nowrap;
+  font-size: 11px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); background: #f8f9fc; border-bottom: 1px solid var(--border);
+}
+td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr:hover { background: #fafbfe; }
+.num { text-align: right; white-space: nowrap; }
+.strong { font-weight: 700; }
+.sub { display: block; }
+table.small th, table.small td { padding: 8px 8px; font-size: 12px; }
+table.compact td, table.compact th { padding: 8px 10px; }
+tfoot td { font-weight: 700; background: #f8f9fc; border-top: 2px solid var(--border); }
+tr.total td { font-weight: 700; background: #f8f9fc; }
+.no-results { text-align: center; color: var(--muted); padding: 30px; }
+
+.person { display: flex; align-items: center; gap: 10px; }
+.person b, .person small { display: block; }
+.person.big .avatar { width: 46px; height: 46px; font-size: 18px; }
+.actions { display: flex; gap: 6px; align-items: center; }
+.actions form { margin: 0; }
+
+.details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 0; }
+.details dt { font-size: 12px; color: var(--muted); }
+.details dd { margin: 2px 0 0; font-weight: 600; }
+
+
+/* ---------- 6. Forms ---------- */
+input, select {
+  width: 100%; padding: 9px 11px; font: inherit; color: var(--text);
+  background: var(--white); border: 1px solid #d3d9e6; border-radius: 8px;
+}
+input:focus, select:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+.req { color: var(--red); }
+.hint { display: block; margin-top: 3px; font-size: 12px; }
+.field { margin-bottom: 4px; }
+.static { padding: 9px 11px; background: #f3f5fa; border-radius: 8px; font-weight: 600; }
+
+.form-section h3 { font-size: 15px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 18px; }
+.form-grid.one { grid-template-columns: 1fr; }
+.field.wide { grid-column: 1 / -1; }
+.form-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+
+.filter { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.filter label { margin: 0; color: var(--muted); }
+.filter input, .filter select { width: auto; min-width: 150px; }
+.filter.big { margin-top: 4px; }
+.filter.big input { min-width: 220px; }
+
+
+/* ---------- 7. Payroll form & live computation card ---------- */
+.payroll-layout { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+.calc-card {
+  position: sticky; top: 16px;
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+}
+.calc-card h3 { font-size: 16px; }
+.calc-period { margin: 2px 0 12px; color: var(--muted); }
+.calc-warning {
+  margin-bottom: 10px; padding: 10px 12px; border-radius: 8px;
+  background: #fdecec; color: #a02724; border: 1px solid #f4c3c2;
+}
+.calc-group { padding: 8px 0; border-top: 1px solid var(--border); }
+.calc-group.light { background: #f8f9fc; border-radius: 8px; padding: 8px 10px; margin-top: 12px; }
+.calc-row { display: flex; justify-content: space-between; padding: 4px 0; }
+.calc-row span { color: var(--muted); }
+.calc-row.minus b { color: var(--red); }
+.calc-row.total { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.calc-row.total span { color: var(--text); font-weight: 600; }
+
+.net-box {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 12px 0; padding: 14px 18px; border-radius: 12px;
+  background: var(--navy); color: var(--white);
+}
+.net-box span { font-size: 12px; letter-spacing: .1em; }
+.net-box strong { font-size: 24px; }
+
+
+/* ---------- 8. Payslip & printing ---------- */
+.payslip {
+  max-width: 820px; margin: 0 auto; padding: 32px;
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+}
+.slip-head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 16px; border-bottom: 2px solid var(--navy); }
+.slip-head h2 { font-size: 22px; }
+.slip-period { text-align: right; }
+.slip-period strong, .slip-period small { display: block; }
+.slip-info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 18px 0; }
+.slip-info small, .slip-info b { display: block; }
+.slip-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.slip-columns h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.slip-table td { padding: 7px 4px; }
+.slip-table td:last-child { text-align: right; white-space: nowrap; }
+.slip-table tr.minus td { color: var(--red); }
+.slip-table tr:hover { background: none; }
+.slip-note { color: var(--muted); font-size: 12px; margin: 6px 4px; }
+.slip-employer { margin-top: 6px; padding: 10px 14px; background: #f8f9fc; border-radius: 8px; font-size: 12px; color: var(--muted); }
+.slip-sign { display: flex; gap: 40px; margin-top: 44px; }
+.slip-sign div { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+.slip-sign span { display: block; border-top: 1px solid var(--text); margin-bottom: 4px; }
+.slip-footer { text-align: center; font-size: 11px; color: var(--muted); margin: 22px 0 0; }
+
+@media print {
+  .sidebar, .topbar, .no-print, .alerts { display: none !important; }
+  .main { margin: 0; }
+  .content { padding: 0; max-width: none; }
+  body { background: var(--white); }
+  .payslip, .panel { border: 0; box-shadow: none; }
+  .table-wrap { overflow: visible; }
+}
+
+
+/* ---------- Small screens ---------- */
+@media (max-width: 1100px) {
+  .stats, .stats.four { grid-template-columns: repeat(2, 1fr); }
+  .payroll-layout, .grid-2 { grid-template-columns: 1fr; }
+  .calc-card { position: static; }
+}
+@media (max-width: 800px) {
+  .sidebar { position: static; width: 100%; }
+  .main { margin-left: 0; }
+  .form-grid, .details, .slip-columns { grid-template-columns: 1fr; }
+  .slip-info { grid-template-columns: 1fr 1fr; }
+}

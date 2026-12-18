@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import person %}
+
+{% block content %}
+
+<div class="page-head">
+  <form class="filter" method="get">
+    <input name="q" value="{{ q }}" placeholder="Search name, number, department...">
+    <select name="status">
+      <option value="">All status</option>
+      <option {{ 'selected' if status == 'Active' }}>Active</option>
+      <option {{ 'selected' if status == 'Inactive' }}>Inactive</option>
+    </select>
+    <button class="btn outline">Search</button>
+  </form>
+  <a class="btn primary" href="{{ url_for('employee_add') }}">＋ Add employee</a>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><h3>Employee directory</h3><p>{{ employees|length }} employee(s)</p></div></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Employee</th><th>Department / Position</th><th>Type</th><th>Pay</th>
+            <th class="num">Monthly salary</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td>{{ person(e.full_name, e.employee_no) }}</td>
+          <td>{{ e.department or '—' }}<small class="sub">{{ e.position }}</small></td>
+          <td>{{ e.employment_type }}</td>
+          <td>{{ e.pay_frequency }}</td>
+          <td class="num strong">{{ e.monthly_salary|peso }}</td>
+          <td><span class="badge {{ e.status|lower }}">{{ e.status }}</span></td>
+          <td>
+            <div class="actions">
+              <a class="btn tiny outline" href="{{ url_for('employee_view', emp_id=e.id) }}">View</a>
+              <a class="btn tiny outline" href="{{ url_for('employee_edit', emp_id=e.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('employee_delete', emp_id=e.id) }}"
+                    onsubmit="return confirm('Delete this employee?')">
+                <button class="btn tiny danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="no-results">No employees yet. Click “Add employee” to start.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'PayFlow' }} · PayFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+
+<body>
+
+{# ============ LOGGED IN: sidebar + content ============ #}
+{% if session.user_id %}
+{% set ep = request.endpoint %}
+
+<aside class="sidebar">
+
+  <div class="brand">
+    <span class="brand-icon">₱</span>
+    <div>PayFlow<small>Payroll System</small></div>
+  </div>
+
+  <nav>
+    <div class="nav-title">Overview</div>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+
+    <div class="nav-title">People</div>
+    <a href="{{ url_for('employees') }}"
+       class="{{ 'active' if ep in ['employees', 'employee_add', 'employee_edit', 'employee_view'] }}">Employees</a>
+
+    <div class="nav-title">Payroll</div>
+    <a href="{{ url_for('payroll_create') }}" class="{{ 'active' if ep in ['payroll_create', 'payroll_edit'] }}">Process payroll</a>
+    <a href="{{ url_for('payroll_generate') }}" class="{{ 'active' if ep == 'payroll_generate' }}">Generate for all</a>
+    <a href="{{ url_for('payroll_list') }}" class="{{ 'active' if ep in ['payroll_list', 'payslip'] }}">Payroll records</a>
+    <a href="{{ url_for('benefits') }}" class="{{ 'active' if ep == 'benefits' }}">Benefits calculator</a>
+
+    <div class="nav-title">Reports</div>
+    <a href="{{ url_for('report_register') }}" class="{{ 'active' if ep == 'report_register' }}">Payroll register</a>
+    <a href="{{ url_for('report_remittance') }}" class="{{ 'active' if ep == 'report_remittance' }}">SSS / PhilHealth / Pag-IBIG / Tax</a>
+    <a href="{{ url_for('report_13th') }}" class="{{ 'active' if ep == 'report_13th' }}">13th month pay</a>
+
+    <div class="nav-title">System</div>
+    <a href="{{ url_for('settings') }}" class="{{ 'active' if ep == 'settings' }}">Settings &amp; rates</a>
+    <a href="{{ url_for('users') }}" class="{{ 'active' if ep == 'users' }}">User accounts</a>
+  </nav>
+
+  <div class="sidebar-user">
+    <span class="avatar">{{ session.username[0]|upper }}</span>
+    <div><b>{{ session.username|capitalize }}</b><small>Administrator</small></div>
+    <a href="{{ url_for('logout') }}" class="signout" title="Sign out">Sign out</a>
+  </div>
+
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <h1>{{ title }}</h1>
+    <span class="company">{{ company }}</span>
+  </header>
+
+  <div class="content">
+
+{# ============ LOGGED OUT: login page ============ #}
+{% else %}
+<main class="login-wrap">
+  <div class="content">
+{% endif %}
+
+    {# ---- Flash messages ---- #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="alerts">
+      {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}<button type="button" class="dismiss">×</button></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {# ---- Page content ---- #}
+    {% block content %}{% endblock %}
+
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import person, month_filter %}
+
+{% block content %}
+<div class="page-head no-print">
+  {{ month_filter(month) }}
+  <div class="button-group">
+    <a class="btn outline" href="{{ url_for('report_register', month=month, csv=1) }}">⇩ Download CSV</a>
+    <button class="btn primary" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><div><h3>Payroll register – {{ month }}</h3><p>{{ rows|length }} payslip(s)</p></div></div>
+  <div class="table-wrap">
+    <table class="small">
+      <thead>
+        <tr><th>Employee</th><th>Period</th><th class="num">Basic</th><th class="num">Overtime</th><th class="num">Allowances</th>
+            <th class="num">Gross</th><th class="num">SSS</th><th class="num">PhilHealth</th><th class="num">Pag-IBIG</th>
+            <th class="num">Tax</th><th class="num">Total ded.</th><th class="num">Net pay</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ person(r.full_name, r.employee_no) }}</td>
+          <td>{{ r.pay_period }}</td>
+          <td class="num">{{ r.basic_pay|peso }}</td>
+          <td class="num">{{ r.overtime_pay|peso }}</td>
+          <td class="num">{{ r.allowances|peso }}</td>
+          <td class="num">{{ r.gross_pay|peso }}</td>
+          <td class="num">{{ r.sss_ee|peso }}</td>
+          <td class="num">{{ r.philhealth_ee|peso }}</td>
+          <td class="num">{{ r.pagibig_ee|peso }}</td>
+          <td class="num">{{ r.withholding_tax|peso }}</td>
+          <td class="num">{{ r.total_deductions|peso }}</td>
+          <td class="num strong">{{ r.net_pay|peso }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="12" class="no-results">No payroll for this month.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot>
+        <tr><td colspan="2">Total</td>
+          <td class="num">{{ totals.basic_pay|peso }}</td><td class="num">{{ totals.overtime_pay|peso }}</td>
+          <td class="num">{{ totals.allowances|peso }}</td><td class="num">{{ totals.gross_pay|peso }}</td>
+          <td class="num">{{ totals.sss_ee|peso }}</td><td class="num">{{ totals.philhealth_ee|peso }}</td>
+          <td class="num">{{ totals.pagibig_ee|peso }}</td><td class="num">{{ totals.withholding_tax|peso }}</td>
+          <td class="num">{{ totals.total_deductions|peso }}</td><td class="num">{{ totals.net_pay|peso }}</td></tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% endblock %}

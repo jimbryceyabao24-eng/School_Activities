@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<form method="post" class="form-page">
+
+  <div class="callout">
+    These rates are the <b>2026 Philippine rates</b> (SSS 15%, PhilHealth 5%, Pag-IBIG 2%, BIR TRAIN table).
+    If the law changes, update the numbers here — new payslips will use them. Old payslips never change.
+  </div>
+
+  {% for group, items in groups.items() %}
+  <section class="panel form-section">
+    <h3>{{ group }}</h3>
+    <div class="form-grid">
+      {% for s in items %}
+      <div class="field {{ 'wide' if s.key in ['company_name', 'contrib_schedule'] }}">
+        <label>{{ s.label }}</label>
+        {% if s.key == 'contrib_schedule' %}
+        <select name="{{ s.key }}">
+          <option value="split" {{ 'selected' if s.value == 'split' }}>Split – half on each cutoff</option>
+          <option value="second" {{ 'selected' if s.value == 'second' }}>All on the 2nd cutoff</option>
+        </select>
+        {% elif s.key == 'company_name' %}
+        <input name="{{ s.key }}" value="{{ s.value }}">
+        {% else %}
+        <input type="number" step="any" min="0" name="{{ s.key }}" value="{{ s.value }}">
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="form-buttons"><button class="btn primary">Save settings</button></div>
+</form>
+
+
+{# ---------- Tax table (read-only) ---------- #}
+<section class="panel">
+  <div class="panel-head"><div><h3>BIR withholding tax table</h3>
+    <p>TRAIN law, in force for 2026. Tax = base tax + rate × (taxable income − “from”)</p></div></div>
+  <div class="table-wrap">
+    <table class="compact">
+      <thead><tr><th>Pay frequency</th><th class="num">Taxable income from</th><th class="num">Base tax</th><th class="num">Rate on excess</th></tr></thead>
+      <tbody>
+        {% for b in brackets %}
+        <tr><td>{{ b.frequency }}</td><td class="num">{{ b.lower|peso }}</td><td class="num">{{ b.base_tax|peso }}</td><td class="num">{{ b.rate|round(0)|int }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{# ---------- All accounts ---------- #}
+<section class="panel">
+  <div class="panel-head">
+    <div><h3>Accounts that can sign in</h3>
+      <p>Every account has full access to the system.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><b>{{ u.username }}</b>{% if u.id == session.user_id %} <span class="badge active">You</span>{% endif %}</td>
+          <td>{{ u.role|capitalize }}</td>
+          <td class="num">
+            {% if u.id != session.user_id %}
+            <form method="post" action="{{ url_for('user_delete', user_id=u.id) }}"
+                  onsubmit="return confirm('Delete the account {{ u.username }}?')">
+              <button class="btn tiny danger">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section class="grid-2">
+
+  {# ---------- Add a new user ---------- #}
+  <article class="panel">
+    <div class="panel-head"><div><h3>Add a new user</h3><p>Create another login for a co-worker.</p></div></div>
+    <form method="post" action="{{ url_for('user_add') }}" class="form-page">
+      <div class="form-grid one">
+        <div class="field"><label>New username</label>
+          <input name="username" autocomplete="off" placeholder="e.g. maria.hr" required></div>
+        <div class="field"><label>Password (min. 6 characters)</label>
+          <input type="password" name="password" autocomplete="new-password" required></div>
+        <div class="field"><label>Confirm password</label>
+          <input type="password" name="confirm_password" autocomplete="new-password" required></div>
+      </div>
+      <div class="form-buttons"><button class="btn primary">Add user</button></div>
+    </form>
+  </article>
+
+  {# ---------- Change MY username ---------- #}
+  <article class="panel">
+    <div class="panel-head"><div><h3>Change my username</h3><p>You are signed in as <b>{{ session.username }}</b>.</p></div></div>
+    <form method="post" action="{{ url_for('change_username') }}" class="form-page">
+      <div class="form-grid one">
+        <div class="field"><label>New username</label>
+          <input name="new_username" autocomplete="off" required></div>
+        <div class="field"><label>Your current password (to confirm)</label>
+          <input type="password" name="current_password" autocomplete="current-password" required></div>
+      </div>
+      <div class="form-buttons"><button class="btn primary">Change username</button></div>
+    </form>
+  </article>
+
+</section>
+
+
+{# ---------- Change MY password ---------- #}
+<section class="panel narrow">
+  <div class="panel-head"><div><h3>Change my password</h3><p>Use a password only you know.</p></div></div>
+  <form method="post" action="{{ url_for('change_password') }}" class="form-page">
+    <div class="form-grid one">
+      <div class="field"><label>Current password</label>
+        <input type="password" name="current_password" autocomplete="current-password" required></div>
+      <div class="field"><label>New password (min. 6 characters)</label>
+        <input type="password" name="new_password" autocomplete="new-password" required></div>
+      <div class="field"><label>Confirm new password</label>
+        <input type="password" name="confirm_password" autocomplete="new-password" required></div>
+    </div>
+    <div class="form-buttons"><button class="btn primary">Change password</button></div>
+  </form>
+</section>
+
+{% endblock %}

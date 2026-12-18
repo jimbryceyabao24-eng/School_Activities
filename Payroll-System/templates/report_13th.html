@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import person %}
+
+{% block content %}
+<div class="page-head no-print">
+  <form class="filter" method="get">
+    <label>Year</label>
+    <input type="number" name="year" value="{{ year }}" min="2000" max="2100">
+    <button class="btn outline">Show</button>
+  </form>
+  <div class="button-group">
+    <a class="btn outline" href="{{ url_for('report_13th', year=year, csv=1) }}">⇩ Download CSV</a>
+    <button class="btn primary" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+<section class="stats four">
+  <div class="stat accent"><span>Total 13th month pay</span><strong>{{ total|peso }}</strong><small>For {{ year }}, all employees</small></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h3>13th month pay – {{ year }}</h3>
+    <p>13th month = total basic salary earned in the year ÷ 12 (absences and lates already deducted)</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Employee</th><th>Department</th><th class="num">Months with payroll</th>
+            <th class="num">Basic salary earned</th><th class="num">13th month pay</th><th class="num">Tax-exempt (up to ₱90,000)</th><th class="num">Taxable excess</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ person(r.full_name, r.employee_no) }}</td>
+          <td>{{ r.department or '—' }}</td>
+          <td class="num">{{ r.months }}</td>
+          <td class="num">{{ r.total_basic|peso }}</td>
+          <td class="num strong">{{ r.amount|peso }}</td>
+          <td class="num">{{ r.exempt|peso }}</td>
+          <td class="num">{{ r.taxable|peso }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="no-results">No payroll recorded for {{ year }}.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note pad">The first ₱90,000 of 13th month pay and other benefits is tax-free. The 13th month must be paid
+    on or before December 24. This report is computed from the payslips saved in this system.</p>
+</section>
+{% endblock %}

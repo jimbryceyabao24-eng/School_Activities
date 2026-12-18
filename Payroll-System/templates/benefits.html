@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h3>Benefits calculator</h3>
+      <p>Type a monthly salary to see the SSS, PhilHealth, Pag-IBIG and tax for that salary.</p></div>
+  </div>
+  <form method="get" class="filter big">
+    <label>Monthly salary (₱)</label>
+    <input type="number" name="salary" min="0" step="0.01" value="{{ salary or '' }}" placeholder="e.g. 25000" required>
+    <button class="btn primary">Calculate</button>
+  </form>
+</section>
+
+{% if b %}
+
+<section class="stats">
+  <div class="stat"><span>Monthly salary</span><strong>{{ b.salary|peso }}</strong><small>Basic pay</small></div>
+  <div class="stat"><span>Employee deductions</span><strong>{{ b.total_ee|peso }}</strong><small>Contributions + tax</small></div>
+  <div class="stat accent"><span>Take-home pay</span><strong>{{ b.take_home|peso }}</strong><small>Per month, before OT/loans</small></div>
+  <div class="stat"><span>Employer contributions</span><strong>{{ b.total_er|peso }}</strong><small>Paid by the company</small></div>
+  <div class="stat"><span>13th month pay</span><strong>{{ b.thirteenth|peso }}</strong><small>Per year (full year worked)</small></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h3>Breakdown</h3><p>All amounts are per month</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Benefit</th><th>How it is computed</th><th class="num">Employee pays</th><th class="num">Employer pays</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>SSS</b></td>
+          <td>Monthly salary credit {{ b.sss.msc|peso }} × 5% (employee) / 10% (employer)</td>
+          <td class="num">{{ b.sss.ee|peso }}</td><td class="num">{{ b.sss.er|peso }}</td>
+        </tr>
+        <tr>
+          <td><b>SSS – EC</b></td>
+          <td>Employees’ Compensation: ₱10 if MSC is below ₱15,000, otherwise ₱30</td>
+          <td class="num">—</td><td class="num">{{ b.sss.ec|peso }}</td>
+        </tr>
+        <tr>
+          <td><b>PhilHealth</b></td>
+          <td>{{ b.philhealth.base|peso }} (salary, min ₱10,000, max ₱100,000) × 5%, split equally</td>
+          <td class="num">{{ b.philhealth.ee|peso }}</td><td class="num">{{ b.philhealth.er|peso }}</td>
+        </tr>
+        <tr>
+          <td><b>Pag-IBIG</b></td>
+          <td>{{ b.pagibig.base|peso }} (fund salary, max ₱10,000) × 2% each</td>
+          <td class="num">{{ b.pagibig.ee|peso }}</td><td class="num">{{ b.pagibig.er|peso }}</td>
+        </tr>
+        <tr>
+          <td><b>Withholding tax</b></td>
+          <td>BIR table on taxable income {{ b.taxable|peso }} (salary minus the 3 contributions above)</td>
+          <td class="num">{{ b.tax|peso }}</td><td class="num">—</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">Total</td><td class="num">{{ b.total_ee|peso }}</td><td class="num">{{ b.total_er|peso }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="note pad">Company cost for this employee: salary + employer contributions = <b>{{ b.cost_to_company|peso }}</b> per month.
+    Rates come from <a class="text-link" href="{{ url_for('settings') }}">Settings</a>.</p>
+</section>
+
+{% endif %}
+{% endblock %}

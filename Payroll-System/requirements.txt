@@ -1,0 +1,3 @@
+# Flask is bundled in ./vendor, so installing is optional.
+# If you prefer to install it yourself:  pip install -r requirements.txt
+Flask>=3.0,<4.0

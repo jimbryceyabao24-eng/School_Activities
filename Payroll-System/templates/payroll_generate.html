@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="panel narrow">
+  <div class="panel-head">
+    <div><h3>Generate payroll for everyone</h3>
+      <p>Creates one payslip for every <b>active</b> employee in the chosen pay group.</p></div>
+  </div>
+
+  <form method="post" class="form-page">
+    <div class="form-grid one">
+      <div class="field">
+        <label>Month</label>
+        <input type="month" name="period_month" value="{{ now_month }}" required>
+      </div>
+      <div class="field">
+        <label>Pay group</label>
+        <select name="cutoff">
+          <option value="Monthly">Monthly-paid employees — whole month</option>
+          <option value="1st">Semi-monthly employees — 1st half (1st-15th)</option>
+          <option value="2nd">Semi-monthly employees — 2nd half (16th-end)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="callout">
+      Each payslip uses the employee’s salary and monthly allowance, with SSS, PhilHealth, Pag-IBIG and tax
+      computed automatically. Existing payslips are skipped. To add overtime, absences or loans,
+      open a payslip from <b>Payroll records</b> and press <b>Edit</b>.
+    </div>
+
+    <div class="form-buttons">
+      <a class="btn outline" href="{{ url_for('payroll_list') }}">Cancel</a>
+      <button class="btn primary">Generate payslips</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

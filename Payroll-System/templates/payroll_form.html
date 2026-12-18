@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{# Used for "Process payroll" (new) AND "Edit payslip".
+   The panel on the right is filled by static/app.js, which asks the server
+   (payroll_calc.py) to compute the payslip every time you type. #}
+
+{% block content %}
+
+{% macro num_field(label, name, hint='') %}
+<div class="field">
+  <label>{{ label }}</label>
+  <input type="number" name="{{ name }}" min="0" step="0.01" value="{{ form.get(name) or 0 }}" class="calc-input">
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{% if not employees %}
+<div class="panel"><div class="empty">
+  <h3>No active employees</h3><p>Add an active employee before processing payroll.</p>
+  <a class="btn primary" href="{{ url_for('employee_add') }}">＋ Add employee</a>
+</div></div>
+{% else %}
+
+<form method="post" class="payroll-layout" id="payroll-form" data-edit="{{ 1 if pay else 0 }}">
+
+  {# =================== LEFT: inputs =================== #}
+  <div class="payroll-inputs">
+
+    <section class="panel form-section">
+      <h3>1. Employee &amp; pay period</h3>
+      <div class="form-grid">
+
+        {% if pay %}
+          {# Editing: employee and period are fixed #}
+          <input type="hidden" name="employee_id" id="employee-select" value="{{ pay.employee_id }}"
+                 data-salary="{{ employees[0].monthly_salary }}" data-freq="{{ employees[0].pay_frequency }}" data-allowance="0">
+          <input type="hidden" name="period_month" value="{{ pay.period_month }}">
+          <input type="hidden" name="cutoff" id="cutoff" value="{{ pay.cutoff }}">
+          <div class="field wide"><label>Employee</label>
+            <div class="static">{{ employees[0].full_name }} · {{ employees[0].employee_no }}</div></div>
+          <div class="field wide"><label>Pay period</label><div class="static">{{ pay.pay_period }}</div></div>
+        {% else %}
+          <div class="field wide">
+            <label>Employee <span class="req">*</span></label>
+            <select name="employee_id" id="employee-select" required>
+              <option value="">Select employee</option>
+              {% for e in employees %}
+              <option value="{{ e.id }}" data-salary="{{ e.monthly_salary }}" data-freq="{{ e.pay_frequency }}"
+                      data-allowance="{{ e.monthly_allowance }}"
+                      {{ 'selected' if form.get('employee_id')|string == e.id|string }}>
+                {{ e.full_name }} · {{ e.employee_no }} · {{ e.pay_frequency }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Month <span class="req">*</span></label>
+            <input type="month" name="period_month" value="{{ form.get('period_month') or now_month }}" required>
+          </div>
+          <div class="field">
+            <label>Cutoff</label>
+            <select name="cutoff" id="cutoff">
+              {% for value, label in cutoffs %}
+              <option value="{{ value }}" {{ 'selected' if form.get('cutoff') == value }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+      </div>
+    </section>
+
+    <section class="panel form-section">
+      <h3>2. Attendance &amp; overtime</h3>
+      <div class="form-grid">
+        {{ num_field('Absent (days)', 'absent_days', 'Deducted at the daily rate') }}
+        {{ num_field('Late / undertime (minutes)', 'late_minutes') }}
+        {{ num_field('Overtime (hours)', 'ot_hours', 'Ordinary day, 125%') }}
+        {{ num_field('Rest day / special holiday (hours)', 'restday_hours', 'Worked, 130%') }}
+        {{ num_field('Regular holiday worked (hours)', 'holiday_hours', 'Additional 100%') }}
+        {{ num_field('Night differential (hours)', 'nd_hours', '10PM-6AM, +10%') }}
+      </div>
+    </section>
+
+    <section class="panel form-section">
+      <h3>3. Other earnings</h3>
+      <div class="form-grid">
+        {{ num_field('Allowances (₱)', 'allowances', 'Taxable. Auto-filled from the employee profile') }}
+        {{ num_field('Bonus / commission (₱)', 'bonus', 'Taxable') }}
+        {{ num_field('Non-taxable benefits (₱)', 'nontaxable_benefits', 'De minimis, e.g. rice subsidy') }}
+      </div>
+    </section>
+
+    <section class="panel form-section">
+      <h3>4. Other deductions</h3>
+      <div class="form-grid">
+        {{ num_field('SSS loan (₱)', 'sss_loan') }}
+        {{ num_field('Pag-IBIG loan (₱)', 'pagibig_loan') }}
+        {{ num_field('Cash advance (₱)', 'cash_advance') }}
+        {{ num_field('Other deductions (₱)', 'other_deductions') }}
+      </div>
+      <p class="note">SSS, PhilHealth, Pag-IBIG and withholding tax are computed automatically.</p>
+    </section>
+
+  </div>
+
+  {# =================== RIGHT: live computation =================== #}
+  <aside class="calc-card">
+    <h3>Payslip computation</h3>
+    <p class="calc-period" id="pv-period">—</p>
+
+    <div class="calc-warning" id="pv-error" hidden></div>
+
+    <div class="calc-group">
+      <div class="calc-row"><span>Basic pay</span><b data-pv="basic_pay">₱0.00</b></div>
+      <div class="calc-row minus"><span>Absences &amp; late</span><b data-pv="absent_late">₱0.00</b></div>
+      <div class="calc-row"><span>Overtime &amp; premiums</span><b data-pv="premiums">₱0.00</b></div>
+      <div class="calc-row"><span>Allowances, bonus, benefits</span><b data-pv="other_earn">₱0.00</b></div>
+      <div class="calc-row total"><span>Gross pay</span><b data-pv="gross_pay">₱0.00</b></div>
+    </div>
+
+    <div class="calc-group">
+      <div class="calc-row minus"><span>SSS</span><b data-pv="sss_ee">₱0.00</b></div>
+      <div class="calc-row minus"><span>PhilHealth</span><b data-pv="philhealth_ee">₱0.00</b></div>
+      <div class="calc-row minus"><span>Pag-IBIG</span><b data-pv="pagibig_ee">₱0.00</b></div>
+      <div class="calc-row minus"><span>Withholding tax</span><b data-pv="withholding_tax">₱0.00</b></div>
+      <div class="calc-row minus"><span>Loans &amp; others</span><b data-pv="loans">₱0.00</b></div>
+      <div class="calc-row total"><span>Total deductions</span><b data-pv="total_deductions">₱0.00</b></div>
+    </div>
+
+    <div class="net-box"><span>NET PAY</span><strong data-pv="net_pay">₱0.00</strong></div>
+
+    <div class="calc-group light">
+      <div class="calc-row"><span>Taxable income</span><b data-pv="taxable_income">₱0.00</b></div>
+      <div class="calc-row"><span>Employer contributions</span><b data-pv="employer">₱0.00</b></div>
+    </div>
+
+    <div class="form-buttons">
+      <a class="btn outline" href="{{ url_for('payroll_list') }}">Cancel</a>
+      <button class="btn primary" id="save-btn">{{ 'Save changes' if pay else 'Save payslip' }}</button>
+    </div>
+  </aside>
+
+</form>
+{% endif %}
+{% endblock %}

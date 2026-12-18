@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-head no-print">
+  <a class="text-link" href="{{ url_for('payroll_list') }}">← Back to payroll</a>
+  <div class="button-group">
+    <a class="btn outline" href="{{ url_for('payroll_edit', pay_id=row.id) }}">Edit</a>
+    <button class="btn primary" onclick="window.print()">Print payslip</button>
+  </div>
+</div>
+
+<section class="payslip">
+
+  {# ---------- Header ---------- #}
+  <div class="slip-head">
+    <div>
+      <h2>{{ company }}</h2>
+      <small>PAYSLIP</small>
+    </div>
+    <div class="slip-period">
+      <small>Pay period</small>
+      <strong>{{ row.pay_period }}</strong>
+      <small>{{ row.period_start }} to {{ row.period_end }}</small>
+    </div>
+  </div>
+
+  {# ---------- Employee info ---------- #}
+  <div class="slip-info">
+    <div><small>Employee</small><b>{{ row.full_name }}</b></div>
+    <div><small>Employee no.</small><b>{{ row.employee_no }}</b></div>
+    <div><small>Department / Position</small><b>{{ row.department or '—' }} / {{ row.position or '—' }}</b></div>
+    <div><small>Date hired</small><b>{{ row.date_hired or '—' }}</b></div>
+    <div><small>TIN</small><b>{{ row.tin or '—' }}</b></div>
+    <div><small>SSS no.</small><b>{{ row.sss_no or '—' }}</b></div>
+    <div><small>PhilHealth no.</small><b>{{ row.philhealth_no or '—' }}</b></div>
+    <div><small>Pag-IBIG no.</small><b>{{ row.pagibig_no or '—' }}</b></div>
+  </div>
+
+  {# ---------- Earnings | Deductions side by side ---------- #}
+  <div class="slip-columns">
+
+    <div>
+      <h3>Earnings</h3>
+      <table class="slip-table">
+        <tr><td>Basic pay</td><td>{{ row.basic_pay|peso }}</td></tr>
+        {% if row.absence_deduction %}<tr class="minus"><td>Absences ({{ row.absent_days|round(2) }} day/s)</td><td>− {{ row.absence_deduction|peso }}</td></tr>{% endif %}
+        {% if row.late_deduction %}<tr class="minus"><td>Late / undertime ({{ row.late_minutes|round(0)|int }} min)</td><td>− {{ row.late_deduction|peso }}</td></tr>{% endif %}
+        {% if row.overtime_pay %}<tr><td>Overtime ({{ row.ot_hours }} hrs)</td><td>{{ row.overtime_pay|peso }}</td></tr>{% endif %}
+        {% if row.restday_pay %}<tr><td>Rest day / special holiday ({{ row.restday_hours }} hrs)</td><td>{{ row.restday_pay|peso }}</td></tr>{% endif %}
+        {% if row.holiday_pay %}<tr><td>Regular holiday ({{ row.holiday_hours }} hrs)</td><td>{{ row.holiday_pay|peso }}</td></tr>{% endif %}
+        {% if row.nd_pay %}<tr><td>Night differential ({{ row.nd_hours }} hrs)</td><td>{{ row.nd_pay|peso }}</td></tr>{% endif %}
+        {% if row.allowances %}<tr><td>Allowances</td><td>{{ row.allowances|peso }}</td></tr>{% endif %}
+        {% if row.bonus %}<tr><td>Bonus / commission</td><td>{{ row.bonus|peso }}</td></tr>{% endif %}
+        {% if row.nontaxable_benefits %}<tr><td>Non-taxable benefits</td><td>{{ row.nontaxable_benefits|peso }}</td></tr>{% endif %}
+        <tr class="total"><td>Gross pay</td><td>{{ row.gross_pay|peso }}</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <h3>Deductions</h3>
+      <table class="slip-table">
+        <tr><td>SSS</td><td>{{ row.sss_ee|peso }}</td></tr>
+        <tr><td>PhilHealth</td><td>{{ row.philhealth_ee|peso }}</td></tr>
+        <tr><td>Pag-IBIG</td><td>{{ row.pagibig_ee|peso }}</td></tr>
+        <tr><td>Withholding tax</td><td>{{ row.withholding_tax|peso }}</td></tr>
+        {% if row.sss_loan %}<tr><td>SSS loan</td><td>{{ row.sss_loan|peso }}</td></tr>{% endif %}
+        {% if row.pagibig_loan %}<tr><td>Pag-IBIG loan</td><td>{{ row.pagibig_loan|peso }}</td></tr>{% endif %}
+        {% if row.cash_advance %}<tr><td>Cash advance</td><td>{{ row.cash_advance|peso }}</td></tr>{% endif %}
+        {% if row.other_deductions %}<tr><td>Other deductions</td><td>{{ row.other_deductions|peso }}</td></tr>{% endif %}
+        <tr class="total"><td>Total deductions</td><td>{{ row.total_deductions|peso }}</td></tr>
+      </table>
+      <p class="slip-note">Taxable income: {{ row.taxable_income|peso }}</p>
+    </div>
+
+  </div>
+
+  <div class="net-box"><span>NET PAY</span><strong>{{ row.net_pay|peso }}</strong></div>
+
+  {# ---------- Employer contributions (for reference) ---------- #}
+  <div class="slip-employer">
+    <b>Employer contributions this period</b> (paid by the company, not deducted from you):
+    SSS {{ row.sss_er|peso }} · EC {{ row.sss_ec|peso }} · PhilHealth {{ row.philhealth_er|peso }} · Pag-IBIG {{ row.pagibig_er|peso }}
+  </div>
+
+  <div class="slip-sign">
+    <div><span></span>Prepared by</div>
+    <div><span></span>Employee signature</div>
+  </div>
+
+  <p class="slip-footer">Generated {{ row.created_at }} · Rates used: daily {{ row.daily_rate|peso }}, hourly {{ row.hourly_rate|peso }}</p>
+
+</section>
+{% endblock %}

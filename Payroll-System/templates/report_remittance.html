@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import person, month_filter %}
+
+{% block content %}
+<div class="page-head no-print">
+  {{ month_filter(month) }}
+  <div class="button-group">
+    <a class="btn outline" href="{{ url_for('report_remittance', month=month, csv=1) }}">⇩ Download CSV</a>
+    <button class="btn primary" onclick="window.print()">Print</button>
+  </div>
+</div>
+
+{# ---------- How much to pay each agency ---------- #}
+<section class="stats four">
+  {% for name, amount, note in summary %}
+  <div class="stat"><span>{{ name }}</span><strong>{{ amount|peso }}</strong><small>{{ note }}</small></div>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><div><h3>Contributions per employee – {{ month }}</h3>
+    <p>EE = employee share (deducted) · ER = employer share · EC = employer-only SSS premium</p></div></div>
+  <div class="table-wrap">
+    <table class="small">
+      <thead>
+        <tr><th>Employee</th><th>SSS no.</th><th class="num">SSS EE</th><th class="num">SSS ER</th><th class="num">EC</th>
+            <th>PhilHealth no.</th><th class="num">PH EE</th><th class="num">PH ER</th>
+            <th>Pag-IBIG no.</th><th class="num">PI EE</th><th class="num">PI ER</th><th class="num">Tax</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ person(r.full_name, r.employee_no) }}</td>
+          <td>{{ r.sss_no or '—' }}</td><td class="num">{{ r.sss_ee|peso }}</td><td class="num">{{ r.sss_er|peso }}</td><td class="num">{{ r.sss_ec|peso }}</td>
+          <td>{{ r.philhealth_no or '—' }}</td><td class="num">{{ r.ph_ee|peso }}</td><td class="num">{{ r.ph_er|peso }}</td>
+          <td>{{ r.pagibig_no or '—' }}</td><td class="num">{{ r.pi_ee|peso }}</td><td class="num">{{ r.pi_er|peso }}</td>
+          <td class="num">{{ r.tax|peso }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="12" class="no-results">No payroll for this month.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+      <tfoot>
+        <tr><td colspan="2">Total</td><td class="num">{{ t.sss_ee|peso }}</td><td class="num">{{ t.sss_er|peso }}</td><td class="num">{{ t.sss_ec|peso }}</td>
+          <td></td><td class="num">{{ t.ph_ee|peso }}</td><td class="num">{{ t.ph_er|peso }}</td>
+          <td></td><td class="num">{{ t.pi_ee|peso }}</td><td class="num">{{ t.pi_er|peso }}</td><td class="num">{{ t.tax|peso }}</td></tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% endblock %}

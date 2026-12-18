@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{# ============ Month selector + quick actions ============ #}
+<div class="page-head">
+  <form class="filter" method="get">
+    <label>Payroll month</label>
+    <input type="month" name="month" value="{{ month }}">
+    <button class="btn outline">Show</button>
+  </form>
+
+  <div class="button-group">
+    <a class="btn outline" href="{{ url_for('employee_add') }}">＋ Add employee</a>
+    <a class="btn outline" href="{{ url_for('payroll_generate') }}">Generate for all</a>
+    <a class="btn primary" href="{{ url_for('payroll_create') }}">＋ Process payroll</a>
+  </div>
+</div>
+
+
+{# ============ Summary cards ============ #}
+<section class="stats">
+  <div class="stat"><span>Active employees</span><strong>{{ employee_count }}</strong><small>On the payroll</small></div>
+  <div class="stat"><span>Gross pay</span><strong>{{ m.gross|peso }}</strong><small>{{ m.slips }} payslip(s) this month</small></div>
+  <div class="stat"><span>Total deductions</span><strong>{{ m.deductions|peso }}</strong><small>Contributions, tax, loans</small></div>
+  <div class="stat accent"><span>Net pay</span><strong>{{ m.net|peso }}</strong><small>Take-home of employees</small></div>
+  <div class="stat"><span>Employer contributions</span><strong>{{ m.employer|peso }}</strong><small>SSS + EC + PhilHealth + Pag-IBIG</small></div>
+</section>
+
+
+{# ============ Breakdown panels ============ #}
+<section class="grid-2">
+
+  {# ---- Gross pay breakdown (donut) ---- #}
+  <article class="panel">
+    <div class="panel-head"><div><h3>Gross pay breakdown</h3><p>Where the money goes in {{ month }}</p></div></div>
+
+    <div class="donut-layout">
+      {% if m.gross %}
+      <div class="donut" style="background: conic-gradient(
+            var(--blue) 0 {{ pct[0] }}%,
+            var(--orange) {{ pct[0] }}% {{ pct[0] + pct[1] }}%,
+            var(--teal) {{ pct[0] + pct[1] }}% 100%);">
+      {% else %}
+      <div class="donut empty">
+      {% endif %}
+        <div class="donut-hole"><small>Gross</small><b>{{ m.gross|peso }}</b></div>
+      </div>
+
+      <div class="legend">
+        <div><i class="dot" style="background:var(--blue)"></i><span>Basic pay (after absences)</span><b>{{ m.basic|peso }}</b></div>
+        <div><i class="dot" style="background:var(--orange)"></i><span>Overtime &amp; premiums</span><b>{{ m.overtime|peso }}</b></div>
+        <div><i class="dot" style="background:var(--teal)"></i><span>Allowances, bonus, benefits</span><b>{{ m.other|peso }}</b></div>
+      </div>
+    </div>
+  </article>
+
+  {# ---- Deductions breakdown (bars) ---- #}
+  <article class="panel">
+    <div class="panel-head"><div><h3>Deductions breakdown</h3><p>Withheld from employees</p></div></div>
+
+    <div class="meters">
+      {% for label, value in ded_parts %}
+      <div class="meter">
+        <div class="meter-top"><span>{{ label }}</span><b>{{ value|peso }}</b></div>
+        <div class="meter-bar"><i style="width: {{ (value / ded_max * 100)|round|int }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+</section>
+
+
+{# ============ Recent payslips ============ #}
+<section class="panel">
+  <div class="panel-head">
+    <div><h3>Recent payslips</h3><p>Latest payroll entries</p></div>
+    <a class="text-link" href="{{ url_for('payroll_list') }}">View all →</a>
+  </div>
+
+  {% if latest %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Employee</th><th>Department</th><th>Period</th>
+            <th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net pay</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% from '_macros.html' import person %}
+        {% for r in latest %}
+        <tr>
+          <td>{{ person(r.full_name, r.employee_no) }}</td>
+          <td>{{ r.department or '—' }}</td>
+          <td>{{ r.pay_period }}</td>
+          <td class="num">{{ r.gross_pay|peso }}</td>
+          <td class="num">{{ r.total_deductions|peso }}</td>
+          <td class="num strong">{{ r.net_pay|peso }}</td>
+          <td><a class="btn tiny outline" href="{{ url_for('payslip', pay_id=r.id) }}">Payslip</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <h3>No payslips yet</h3>
+    <p>Add your employees first, then process payroll.</p>
+    <a class="btn primary" href="{{ url_for('employee_add') }}">＋ Add employee</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}
